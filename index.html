@@ -1,0 +1,625 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tic Tac Toe - Ultimate Edition</title>
+
+<style>
+:root {
+    --bg: #10152f;
+    --panel: #1b2345;
+    --cell: #27325c;
+    --text: #ffffff;
+    --muted: #aab5d8;
+    --accent: #647cff;
+    --x: #46d9ff;
+    --o: #ff78ce;
+}
+
+body.light {
+    --bg: #edf1ff;
+    --panel: #ffffff;
+    --cell: #e4eaff;
+    --text: #172554;
+    --muted: #64748b;
+    --accent: #4f46e5;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Segoe UI', sans-serif;
+}
+
+body {
+    min-height: 100vh;
+    background: var(--bg);
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    transition: background .3s, color .3s;
+}
+
+.game {
+    width: 100%;
+    max-width: 430px;
+    padding: 25px;
+    background: var(--panel);
+    border-radius: 25px;
+    text-align: center;
+    box-shadow: 0 15px 45px #0004;
+}
+
+h1 {
+    font-size: 30px;
+    letter-spacing: 2px;
+}
+
+.subtitle {
+    color: var(--muted);
+    margin: 8px 0 22px;
+}
+
+.top-buttons {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+select, .theme-btn {
+    padding: 11px;
+    border: 1px solid var(--muted);
+    border-radius: 9px;
+    background: var(--cell);
+    color: var(--text);
+    cursor: pointer;
+}
+
+.scoreboard {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.score {
+    flex: 1;
+    background: var(--cell);
+    border-radius: 14px;
+    padding: 13px;
+}
+
+.score h3 {
+    font-size: 15px;
+}
+
+.score p {
+    font-size: 27px;
+    font-weight: bold;
+    margin-top: 5px;
+}
+
+.x-score { color: var(--x); }
+.o-score { color: var(--o); }
+
+.status {
+    font-size: 18px;
+    font-weight: bold;
+    color: var(--accent);
+    margin-bottom: 20px;
+    min-height: 26px;
+}
+
+.board {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.cell {
+    aspect-ratio: 1;
+    border: 2px solid transparent;
+    border-radius: 16px;
+    background: var(--cell);
+    color: var(--text);
+    font-size: 48px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.cell:hover:not(:disabled) {
+    transform: scale(1.05);
+    border-color: var(--accent);
+}
+
+.cell.x { color: var(--x); }
+.cell.o { color: var(--o); }
+
+.cell:disabled {
+    cursor: default;
+}
+
+.cell.winner {
+    background: #22c55e40;
+    border-color: #22c55e;
+    animation: winPulse .6s infinite alternate;
+}
+
+@keyframes winPulse {
+    from { transform: scale(1); }
+    to { transform: scale(1.07); }
+}
+
+.actions {
+    display: flex;
+    gap: 10px;
+}
+
+.action {
+    flex: 1;
+    padding: 13px 8px;
+    border: none;
+    border-radius: 10px;
+    color: white;
+    font-weight: bold;
+    background: linear-gradient(135deg, #5279ff, #8855e8);
+    cursor: pointer;
+}
+
+.action:hover {
+    filter: brightness(1.15);
+}
+
+.mode {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 15px;
+}
+
+.mode button {
+    flex: 1;
+    padding: 12px;
+    background: var(--cell);
+    color: var(--text);
+    border: 2px solid transparent;
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.mode button.active {
+    border-color: var(--accent);
+    background: #647cff30;
+}
+
+.hidden {
+    display: none !important;
+}
+
+.footer {
+    color: var(--muted);
+    font-size: 12px;
+    margin-top: 20px;
+}
+
+@media(max-width: 380px) {
+    .game { padding: 17px; }
+    .cell { font-size: 39px; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="game">
+
+    <h1>🎮 TIC TAC TOE</h1>
+    <p class="subtitle">Ultimate Gaming Edition</p>
+
+    <div class="top-buttons">
+        <select id="difficulty">
+            <option value="easy">Easy AI</option>
+            <option value="medium" selected>Medium AI</option>
+            <option value="hard">Hard AI</option>
+        </select>
+
+        <button class="theme-btn" id="themeBtn">
+            ☀️ Light Mode
+        </button>
+    </div>
+
+    <div class="mode">
+        <button id="aiMode" class="active">🤖 VS Computer</button>
+        <button id="twoMode">👥 2 Players</button>
+    </div>
+
+    <div class="scoreboard">
+        <div class="score">
+            <h3 class="x-score" id="labelX">Player X</h3>
+            <p id="scoreX">0</p>
+        </div>
+
+        <div class="score">
+            <h3 class="o-score" id="labelO">Computer</h3>
+            <p id="scoreO">0</p>
+        </div>
+    </div>
+
+    <div class="status" id="status">
+        Your Turn (X)
+    </div>
+
+    <div class="board" id="board">
+        <button class="cell"></button>
+        <button class="cell"></button>
+        <button class="cell"></button>
+        <button class="cell"></button>
+        <button class="cell"></button>
+        <button class="cell"></button>
+        <button class="cell"></button>
+        <button class="cell"></button>
+        <button class="cell"></button>
+    </div>
+
+    <div class="actions">
+        <button class="action" id="restart">↻ Restart</button>
+        <button class="action" id="newGame">＋ New Game</button>
+    </div>
+
+    <div class="footer">
+        Made with HTML • CSS • JavaScript
+    </div>
+
+</div>
+
+<script>
+
+// GAME VARIABLES
+
+let board = Array(9).fill("");
+let currentPlayer = "X";
+let gameActive = true;
+let mode = "ai";
+let scoreX = 0;
+let scoreO = 0;
+let aiThinking = false;
+let soundEnabled = true;
+
+const cells = document.querySelectorAll(".cell");
+const statusText = document.getElementById("status");
+const difficulty = document.getElementById("difficulty");
+
+const patterns = [
+    [0,1,2], [3,4,5], [6,7,8],
+    [0,3,6], [1,4,7], [2,5,8],
+    [0,4,8], [2,4,6]
+];
+
+// SOUND EFFECTS
+
+let audioContext;
+
+function playSound(frequency, duration = 0.12) {
+    if (!soundEnabled) return;
+
+    try {
+        audioContext ||= new (window.AudioContext || window.webkitAudioContext)();
+
+        if (audioContext.state === "suspended") {
+            audioContext.resume();
+        }
+
+        const oscillator = audioContext.createOscillator();
+        const gain = audioContext.createGain();
+
+        oscillator.frequency.value = frequency;
+        oscillator.connect(gain);
+        gain.connect(audioContext.destination);
+
+        gain.gain.setValueAtTime(0.15, audioContext.currentTime);
+        gain.gain.exponentialRampToValueAtTime(
+            0.001, audioContext.currentTime + duration
+        );
+
+        oscillator.start();
+        oscillator.stop(audioContext.currentTime + duration);
+    } catch(e) {}
+}
+
+// PLAYER MOVE
+
+function makeMove(index) {
+    if (!gameActive || board[index] !== "" || aiThinking) return;
+
+    board[index] = currentPlayer;
+
+    cells[index].textContent = currentPlayer;
+    cells[index].classList.add(currentPlayer.toLowerCase());
+
+    playSound(currentPlayer === "X" ? 500 : 650);
+
+    if (checkWinner()) return;
+
+    if (!board.includes("")) {
+        finishDraw();
+        return;
+    }
+
+    currentPlayer = currentPlayer === "X" ? "O" : "X";
+
+    if (mode === "ai" && currentPlayer === "O") {
+        aiThinking = true;
+        statusText.textContent = "🤖 Computer is thinking...";
+
+        setTimeout(() => {
+            if (!gameActive) return;
+
+            const move = getAIMove();
+
+            if (move !== -1) {
+                board[move] = "O";
+                cells[move].textContent = "O";
+                cells[move].classList.add("o");
+
+                playSound(650);
+
+                if (checkWinner()) return;
+
+                if (!board.includes("")) {
+                    finishDraw();
+                    return;
+                }
+            }
+
+            currentPlayer = "X";
+            aiThinking = false;
+            statusText.textContent = "Your Turn (X)";
+        }, 450);
+
+    } else {
+        statusText.textContent = "Player " + currentPlayer + "'s Turn";
+    }
+}
+
+// WINNER CHECK
+
+function checkWinner() {
+    for (const pattern of patterns) {
+        const [a,b,c] = pattern;
+
+        if (
+            board[a] &&
+            board[a] === board[b] &&
+            board[b] === board[c]
+        ) {
+            pattern.forEach(i => {
+                cells[i].classList.add("winner");
+            });
+
+            gameActive = false;
+            aiThinking = false;
+
+            if (currentPlayer === "X") {
+                scoreX++;
+                document.getElementById("scoreX").textContent = scoreX;
+                statusText.textContent = "🏆 Player X Wins!";
+            } else {
+                scoreO++;
+                document.getElementById("scoreO").textContent = scoreO;
+                statusText.textContent =
+                    mode === "ai" ? "🤖 Computer Wins!" : "🏆 Player O Wins!";
+            }
+
+            playSound(850, 0.35);
+            return true;
+        }
+    }
+
+    return false;
+}
+
+// DRAW
+
+function finishDraw() {
+    gameActive = false;
+    aiThinking = false;
+    statusText.textContent = "🤝 It's a Draw!";
+    playSound(300);
+}
+
+// AI LOGIC
+
+function getAIMove() {
+    const empty = board
+        .map((v, i) => v === "" ? i : -1)
+        .filter(i => i !== -1);
+
+    if (difficulty.value === "easy") {
+        return empty[Math.floor(Math.random() * empty.length)];
+    }
+
+    if (difficulty.value === "medium") {
+        return findWinningMove("O") ??
+               findWinningMove("X") ??
+               (empty.includes(4) ? 4 : null) ??
+               empty[Math.floor(Math.random() * empty.length)];
+    }
+
+    return findBestMove();
+}
+
+// FIND WINNING OR BLOCKING MOVE
+
+function findWinningMove(player) {
+    for (let i = 0; i < 9; i++) {
+        if (board[i] !== "") continue;
+
+        board[i] = player;
+        const wins = hasWon(player);
+        board[i] = "";
+
+        if (wins) return i;
+    }
+
+    return null;
+}
+
+// HARD AI - MINIMAX
+
+function findBestMove() {
+    let bestScore = -Infinity;
+    let bestMove = -1;
+
+    for (let i = 0; i < 9; i++) {
+        if (board[i] === "") {
+            board[i] = "O";
+            const score = minimax(board, 0, false);
+            board[i] = "";
+
+            if (score > bestScore) {
+                bestScore = score;
+                bestMove = i;
+            }
+        }
+    }
+
+    return bestMove;
+}
+
+function minimax(state, depth, isMaximizing) {
+
+    if (hasWon("O")) return 10 - depth;
+    if (hasWon("X")) return depth - 10;
+    if (!state.includes("")) return 0;
+
+    if (isMaximizing) {
+        let best = -Infinity;
+
+        for (let i = 0; i < 9; i++) {
+            if (state[i] === "") {
+                state[i] = "O";
+                best = Math.max(best, minimax(state, depth + 1, false));
+                state[i] = "";
+            }
+        }
+
+        return best;
+
+    } else {
+        let best = Infinity;
+
+        for (let i = 0; i < 9; i++) {
+            if (state[i] === "") {
+                state[i] = "X";
+                best = Math.min(best, minimax(state, depth + 1, true));
+                state[i] = "";
+            }
+        }
+
+        return best;
+    }
+}
+
+function hasWon(player) {
+    return patterns.some(([a,b,c]) =>
+        board[a] === player &&
+        board[b] === player &&
+        board[c] === player
+    );
+}
+
+// RESET MATCH
+
+function restartGame() {
+    board = Array(9).fill("");
+    currentPlayer = "X";
+    gameActive = true;
+    aiThinking = false;
+
+    cells.forEach(cell => {
+        cell.textContent = "";
+        cell.disabled = false;
+        cell.className = "cell";
+    });
+
+    statusText.textContent =
+        mode === "ai" ? "Your Turn (X)" : "Player X's Turn";
+}
+
+// RESET SCORES
+
+function newGame() {
+    scoreX = 0;
+    scoreO = 0;
+
+    document.getElementById("scoreX").textContent = 0;
+    document.getElementById("scoreO").textContent = 0;
+
+    restartGame();
+}
+
+// CELL EVENTS
+
+cells.forEach((cell, index) => {
+    cell.addEventListener("click", () => {
+        makeMove(index);
+    });
+});
+
+// MODE SWITCHING
+
+document.getElementById("aiMode").onclick = () => {
+    mode = "ai";
+
+    document.getElementById("aiMode").classList.add("active");
+    document.getElementById("twoMode").classList.remove("active");
+
+    document.getElementById("labelX").textContent = "You (X)";
+    document.getElementById("labelO").textContent = "Computer";
+
+    difficulty.classList.remove("hidden");
+
+    newGame();
+};
+
+document.getElementById("twoMode").onclick = () => {
+    mode = "two";
+
+    document.getElementById("twoMode").classList.add("active");
+    document.getElementById("aiMode").classList.remove("active");
+
+    document.getElementById("labelX").textContent = "Player X";
+    document.getElementById("labelO").textContent = "Player O";
+
+    difficulty.classList.add("hidden");
+
+    newGame();
+};
+
+// BUTTON EVENTS
+
+document.getElementById("restart").onclick = restartGame;
+document.getElementById("newGame").onclick = newGame;
+
+// THEME SWITCH
+
+document.getElementById("themeBtn").onclick = () => {
+    document.body.classList.toggle("light");
+
+    const light = document.body.classList.contains("light");
+
+    document.getElementById("themeBtn").textContent =
+        light ? "🌙 Dark Mode" : "☀️ Light Mode";
+};
+
+</script>
+
+</body>
+</html>
